@@ -7,10 +7,10 @@
   ...
 }:
 let
-  inherit (config.my.theme) colors wallpaper;
+  inherit (config.theme) colors wallpaper;
 in
 {
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
     programs.hyprlock = {
       enable = true;
       # Installed by the NixOS module, together with the permission to check

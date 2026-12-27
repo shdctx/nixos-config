@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.my.browser.enable = lib.mkEnableOption "web browsers";
+  options.features.browser.enable = lib.mkEnableOption "web browsers";
 
-  config = lib.mkIf config.my.browser.enable {
+  config = lib.mkIf config.features.browser.enable {
     environment.systemPackages = with pkgs; [
       brave
     ];

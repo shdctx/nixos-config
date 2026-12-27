@@ -15,7 +15,7 @@
   ...
 }:
 let
-  cfg = config.my.autoUpdate;
+  cfg = config.features.autoUpdate;
 
   pull = pkgs.writeShellApplication {
     name = "nixos-config-pull";
@@ -55,20 +55,20 @@ let
   };
 in
 {
-  options.my.autoUpdate = {
+  options.features.autoUpdate = {
     enable = lib.mkEnableOption "pulling this repository on every boot and building it for the next boot";
 
     directory = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${config.my.user.name}/nixos-config";
-      defaultText = lib.literalExpression ''"/home/''${config.my.user.name}/nixos-config"'';
+      default = "/home/${config.mainUser}/nixos-config";
+      defaultText = lib.literalExpression ''"/home/''${config.mainUser}/nixos-config"'';
       description = "Local git clone of this repository.";
     };
 
     user = lib.mkOption {
       type = lib.types.str;
-      default = config.my.user.name;
-      defaultText = lib.literalExpression "config.my.user.name";
+      default = config.mainUser;
+      defaultText = lib.literalExpression "config.mainUser";
       description = "Owner of the clone. git runs as this user.";
     };
 

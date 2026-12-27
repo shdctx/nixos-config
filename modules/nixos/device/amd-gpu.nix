@@ -1,8 +1,8 @@
 { config, lib, ... }:
 {
-  options.my.hardware.gpu.amd.enable = lib.mkEnableOption "AMD Radeon GPU support";
+  options.device.gpu.amd.enable = lib.mkEnableOption "AMD Radeon GPU support";
 
-  config = lib.mkIf config.my.hardware.gpu.amd.enable {
+  config = lib.mkIf config.device.gpu.amd.enable {
     # Mesa: RADV for Vulkan and radeonsi for OpenGL. Both use the open-source
     # amdgpu kernel driver, so nothing else is needed.
     hardware.graphics = {

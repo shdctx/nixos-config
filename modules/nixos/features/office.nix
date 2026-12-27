@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.my.office.enable = lib.mkEnableOption "office apps";
+  options.features.office.enable = lib.mkEnableOption "office apps";
 
-  config = lib.mkIf config.my.office.enable {
+  config = lib.mkIf config.features.office.enable {
     environment.systemPackages = with pkgs; [
       libreoffice
       # Spell checking in LibreOffice

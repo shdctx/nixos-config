@@ -7,11 +7,11 @@
   ...
 }:
 let
-  cfg = config.my.desktop.hyprland;
+  cfg = config.desktop.hyprland;
   startHyprland = lib.getExe' config.programs.hyprland.package "start-hyprland";
 in
 {
-  options.my.desktop.hyprland = {
+  options.desktop.hyprland = {
     enable = lib.mkEnableOption "the Hyprland desktop";
 
     autoLogin = lib.mkEnableOption "" // {
@@ -44,7 +44,7 @@ in
       enable = true;
       useTextGreeter = true;
       settings.initial_session = lib.mkIf cfg.autoLogin {
-        user = config.my.user.name;
+        user = config.mainUser;
         command = "${startHyprland} -- --locked-cmd ${lib.getExe pkgs.hyprlock}";
       };
       settings.default_session.command = lib.concatStringsSep " " [

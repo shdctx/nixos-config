@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.my.gaming.enable = lib.mkEnableOption "gaming apps";
+  options.features.gaming.enable = lib.mkEnableOption "gaming apps";
 
-  config = lib.mkIf config.my.gaming.enable {
+  config = lib.mkIf config.features.gaming.enable {
     environment.systemPackages = with pkgs; [
       mangohud # FPS and performance overlay
     ];

@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.my.media.enable = lib.mkEnableOption "media apps";
+  options.features.media.enable = lib.mkEnableOption "media apps";
 
-  config = lib.mkIf config.my.media.enable {
+  config = lib.mkIf config.features.media.enable {
     environment.systemPackages = with pkgs; [
       vlc # video player
       spotify

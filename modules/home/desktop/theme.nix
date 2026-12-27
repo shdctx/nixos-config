@@ -9,10 +9,10 @@
   ...
 }:
 let
-  inherit (config.my.theme) colors;
+  inherit (config.theme) colors;
 in
 {
-  options.my.theme = {
+  options.theme = {
     colors = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       description = "Colours as six hex digits, without the leading #.";
@@ -24,8 +24,8 @@ in
     };
   };
 
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
-    my.theme = {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
+    theme = {
       colors = {
         background = "0b0f17"; # windows, bar, menus
         surface = "161d2b"; # raised parts: buttons, selections
@@ -58,7 +58,7 @@ in
         wallpaper = [
           {
             monitor = ""; # all monitors
-            path = "${config.my.theme.wallpaper}";
+            path = "${config.theme.wallpaper}";
           }
         ];
       };

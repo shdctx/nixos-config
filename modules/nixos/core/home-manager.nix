@@ -7,9 +7,9 @@
     backupFileExtension = "backup";
     extraSpecialArgs = { inherit inputs; };
 
-    users.${config.my.user.name}.imports = [
+    users.${config.mainUser}.imports = [
       ../../home
-      ../../../users/${config.my.user.name}.nix
+      ../../../users/${config.mainUser}.nix
     ];
   };
 }

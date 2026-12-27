@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.my.development.enable = lib.mkEnableOption "development tools";
+  options.features.development.enable = lib.mkEnableOption "development tools";
 
-  config = lib.mkIf config.my.development.enable {
+  config = lib.mkIf config.features.development.enable {
     environment.systemPackages = with pkgs; [
       vscode
       nixd # Nix language server, for editing this config

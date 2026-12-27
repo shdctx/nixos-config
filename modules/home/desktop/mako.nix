@@ -6,11 +6,11 @@
   ...
 }:
 let
-  inherit (config.my.theme) colors;
+  inherit (config.theme) colors;
   font = "JetBrainsMono Nerd Font";
 in
 {
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
     services.mako = {
       enable = true;
       settings = {

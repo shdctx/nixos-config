@@ -5,9 +5,9 @@
 # need an idle program such as hypridle, which isn't installed.
 { config, lib, ... }:
 {
-  options.my.alwaysOn.enable = lib.mkEnableOption "never letting the device sleep";
+  options.device.alwaysOn.enable = lib.mkEnableOption "never letting the device sleep";
 
-  config = lib.mkIf config.my.alwaysOn.enable {
+  config = lib.mkIf config.device.alwaysOn.enable {
     systemd.sleep.settings.Sleep = {
       AllowSuspend = false;
       AllowHibernation = false;

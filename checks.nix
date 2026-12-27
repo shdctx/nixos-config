@@ -9,9 +9,9 @@ let
     name: host:
     let
       inherit (host) config;
-      homeFiles = config.home-manager.users.${config.my.user.name}.home-files;
+      homeFiles = config.home-manager.users.${config.mainUser}.home-files;
     in
-    lib.optionalAttrs config.my.desktop.hyprland.enable {
+    lib.optionalAttrs config.desktop.hyprland.enable {
       "hyprland-config-${name}" = pkgs.runCommandLocal "check-hyprland-config-${name}" { } ''
         export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR XDG_CONFIG_HOME=$TMPDIR/config
         mkdir -p $XDG_CONFIG_HOME

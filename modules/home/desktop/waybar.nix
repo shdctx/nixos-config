@@ -8,11 +8,11 @@
 let
   # Makes the colours from theme.nix available in waybar.css as @accent etc.
   cssColors = lib.concatStrings (
-    lib.mapAttrsToList (name: hex: "@define-color ${name} #${hex};\n") config.my.theme.colors
+    lib.mapAttrsToList (name: hex: "@define-color ${name} #${hex};\n") config.theme.colors
   );
 in
 {
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
     programs.waybar = {
       enable = true;
       systemd.enable = true;

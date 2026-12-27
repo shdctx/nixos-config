@@ -21,7 +21,7 @@ hl.monitor({
     scale    = "auto",
 })
 
--- Gives each monitor listed in the host file (my.desktop.hyprland.monitors) its
+-- Gives each monitor listed in the host file (desktop.hyprland.monitors) its
 -- own workspaces, for example 1-5 and 6-10 with two monitors. They always
 -- exist, so each monitor's bar shows its own.
 local perMonitor = math.min(5, 10 // math.max(1, #monitors))

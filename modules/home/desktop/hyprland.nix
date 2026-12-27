@@ -8,10 +8,10 @@
   ...
 }:
 let
-  inherit (config.my.theme) colors;
+  inherit (config.theme) colors;
 in
 {
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
     wayland.windowManager.hyprland = {
       enable = true;
       # Hyprland itself is installed by the NixOS module
@@ -30,7 +30,7 @@ in
       # The monitor names from the host file, for hyprland.lua
       extraLuaFiles.monitors = {
         autoLoad = false;
-        content = "return ${lib.generators.toLua { } osConfig.my.desktop.hyprland.monitors}";
+        content = "return ${lib.generators.toLua { } osConfig.desktop.hyprland.monitors}";
       };
 
       # Give services started with the session (Waybar, portals, ...) the full

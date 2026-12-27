@@ -5,29 +5,28 @@
     ./disko.nix
   ];
 
-  my = {
-    user.name = "shdctx";
+  mainUser = "shdctx";
 
-    hardware = {
-      cpu.amd.enable = true;
-      gpu.amd.enable = true;
-      bluetooth.enable = true;
-    };
+  # What the hardware is and how it behaves (modules/nixos/device)
+  device = {
+    cpu.amd.enable = true;
+    gpu.amd.enable = true;
+    bluetooth.enable = true;
+    alwaysOn.enable = true; # never sleep, so Moonlight can always connect
+  };
 
-    desktop.hyprland = {
-      enable = true;
-      autoLogin = true; # starts locked
-      # Workspaces 1-5 are on the first monitor, 6-10 on the second
-      monitors = [
-        "DP-2"
-        "DP-3"
-      ];
-    };
+  desktop.hyprland = {
+    enable = true;
+    autoLogin = true; # starts locked
+    # Workspaces 1-5 are on the first monitor, 6-10 on the second
+    monitors = [
+      "DP-2"
+      "DP-3"
+    ];
+  };
 
-    # Never sleep, so Moonlight can always connect
-    alwaysOn.enable = true;
-
-    # App groups. Add the apps themselves in modules/nixos/features/<group>.nix
+  # App groups. Add the apps themselves in modules/nixos/features/<group>.nix
+  features = {
     browser.enable = true;
     communication.enable = true;
     cybersecurity.enable = true;
@@ -35,8 +34,8 @@
     gaming.enable = true;
     media.enable = true;
     office.enable = true;
+    remoteDesktop.enable = true;
     virtualization.enable = false;
-    remote-desktop.enable = true;
     vpn.enable = true;
 
     # Pull this repository on every boot and build it for the next boot

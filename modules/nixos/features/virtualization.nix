@@ -7,9 +7,9 @@
   ...
 }:
 {
-  options.my.virtualization.enable = lib.mkEnableOption "virtual machines and containers";
+  options.features.virtualization.enable = lib.mkEnableOption "virtual machines and containers";
 
-  config = lib.mkIf config.my.virtualization.enable {
+  config = lib.mkIf config.features.virtualization.enable {
     environment.systemPackages = with pkgs; [
       # Add apps here
     ];
