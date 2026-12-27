@@ -4,6 +4,9 @@
 -- from the generated ~/.config/hypr/hyprland.lua. `nix flake check` (and CI)
 -- validates it with `Hyprland --verify-config`.
 
+local colors   = require("theme")    -- the colours from theme.nix
+local monitors = require("monitors") -- the monitor names from the host file
+
 
 ------------------
 ---- MONITORS ----
@@ -18,6 +21,21 @@ hl.monitor({
     scale    = "auto",
 })
 
+-- Gives each monitor listed in the host file (my.desktop.hyprland.monitors) its
+-- own workspaces, for example 1-5 and 6-10 with two monitors. They always
+-- exist, so each monitor's bar shows its own.
+local perMonitor = math.min(5, 10 // math.max(1, #monitors))
+for m, name in ipairs(monitors) do
+    for i = 1, perMonitor do
+        hl.workspace_rule({
+            workspace  = tostring((m - 1) * perMonitor + i),
+            monitor    = name,
+            default    = i == 1, -- shown first on its monitor
+            persistent = true,
+        })
+    end
+end
+
 
 ------------------
 ---- PROGRAMS ----
@@ -25,6 +43,7 @@ hl.monitor({
 
 local terminal = "kitty"
 local menu     = "fuzzel"
+local lock     = "pidof hyprlock || hyprlock"
 
 
 -------------------
@@ -48,10 +67,56 @@ hl.config({
         gaps_out    = 10,
         border_size = 2,
         layout      = "dwindle",
+        col = {
+            active_border   = { colors = { "rgba(" .. colors.accent .. "ff)", "rgba(" .. colors.accent2 .. "ff)" }, angle = 45 },
+            inactive_border = "rgba(" .. colors.muted .. "40)",
+        },
     },
     decoration = {
-        rounding = 8,
+        rounding         = 12,
+        rounding_power   = 3,
+        dim_inactive     = true,
+        dim_strength     = 0.08,
+        shadow = {
+            enabled      = true,
+            range        = 24,
+            render_power = 3,
+            color        = "rgba(00000066)",
+        },
+        blur = {
+            enabled  = true,
+            size     = 8,
+            passes   = 3,
+            noise    = 0.02,
+            vibrancy = 0.2,
+        },
     },
+    misc = {
+        disable_hyprland_logo    = true,
+        disable_splash_rendering = true,
+        background_color         = "rgb(" .. colors.background .. ")",
+    },
+    ecosystem = {
+        no_update_news = true, -- no "Hyprland updated" window after updates
+    },
+})
+
+-- Short, smooth animations
+hl.curve("smooth", { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
+hl.animation({ leaf = "windows",    enabled = true, speed = 4, bezier = "smooth", style = "popin 90%" })
+hl.animation({ leaf = "border",     enabled = true, speed = 6, bezier = "smooth" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 4, bezier = "smooth" })
+hl.animation({ leaf = "layers",     enabled = true, speed = 4, bezier = "smooth", style = "fade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "smooth", style = "slide" })
+
+-- Blur what's behind the transparent bar, launcher and notifications.
+-- kitty is transparent too; its opacity is set in hyprland.nix. Other apps,
+-- games and videos stay fully opaque.
+hl.layer_rule({
+    name  = "glass",
+    match = { namespace = "^(waybar|launcher|notifications)$" },
+    blur  = true,
+    ignore_alpha = 0.3,
 })
 
 
@@ -80,6 +145,7 @@ hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + M", hl.dsp.exit())
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lock))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

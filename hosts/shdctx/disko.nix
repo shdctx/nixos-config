@@ -1,12 +1,13 @@
 # Disk layout, used by disko to partition the disk during installation and by
 # NixOS to mount it afterwards: a 1 GiB EFI partition and btrfs on the rest.
 #
-# WARNING: installing with this file ERASES the disk below. Check the device
-# with `lsblk` first. A /dev/disk/by-id/... path is the safest choice.
+# WARNING: installing with this file ERASES the whole disk below, including
+# any other system on it. It's a placeholder on purpose, so that installing
+# stops until you choose a disk: find its name with `ls -l /dev/disk/by-id/`.
 {
   disko.devices.disk.main = {
     type = "disk";
-    device = "/dev/nvme0n1";
+    device = "/dev/disk/by-id/CHANGE-ME";
     content = {
       type = "gpt";
       partitions = {

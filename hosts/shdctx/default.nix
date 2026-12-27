@@ -14,7 +14,18 @@
       bluetooth.enable = true;
     };
 
-    desktop.hyprland.enable = true;
+    desktop.hyprland = {
+      enable = true;
+      autoLogin = true; # starts locked
+      # Workspaces 1-5 are on the first monitor, 6-10 on the second
+      monitors = [
+        "DP-2"
+        "DP-3"
+      ];
+    };
+
+    # Never sleep, so Moonlight can always connect
+    alwaysOn.enable = true;
 
     # App groups. Add the apps themselves in modules/nixos/features/<group>.nix
     browser.enable = true;

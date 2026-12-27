@@ -19,6 +19,9 @@
       autoStart = true;
       capSysAdmin = true; # needed to capture the screen under Hyprland
       openFirewall = true;
+      # Capture directly from Hyprland. Otherwise Sunshine first asks which
+      # screen to share, and waits forever while the PC is locked.
+      settings.capture = "wlr";
     };
   };
 }

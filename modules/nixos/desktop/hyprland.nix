@@ -6,22 +6,47 @@
   pkgs,
   ...
 }:
+let
+  cfg = config.my.desktop.hyprland;
+  startHyprland = lib.getExe' config.programs.hyprland.package "start-hyprland";
+in
 {
-  options.my.desktop.hyprland.enable = lib.mkEnableOption "the Hyprland desktop";
+  options.my.desktop.hyprland = {
+    enable = lib.mkEnableOption "the Hyprland desktop";
 
-  config = lib.mkIf config.my.desktop.hyprland.enable {
-    programs.hyprland = {
-      enable = true;
-      # nixpkgs' prebuilt Hyprland is built with UWSM support. Matching it lets
-      # Hyprland be downloaded from the binary cache instead of compiled
-      # locally. It only adds a "Hyprland (UWSM)" entry to the login menu.
-      withUWSM = true;
+    autoLogin = lib.mkEnableOption "" // {
+      description = "Whether to log in by itself after booting and start locked.";
     };
 
-    # Text login screen. Starts Hyprland by default; F3 picks another session.
+    monitors = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "DP-1"
+        "HDMI-A-1"
+      ];
+      description = ''
+        Monitor names (see `hyprctl monitors`), main one first. Each gets its
+        own workspaces: up to five, or fewer with three or more monitors. If
+        empty, workspaces open on whichever monitor is in use.
+      '';
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    programs.hyprland.enable = true;
+
+    # With autoLogin, the device goes straight to the desktop after booting,
+    # which starts locked: background services such as Sunshine already run
+    # behind the lock screen. If the lock screen crashes, the desktop stays
+    # locked. Without it, or after logging out, there's a normal text login.
     services.greetd = {
       enable = true;
       useTextGreeter = true;
+      settings.initial_session = lib.mkIf cfg.autoLogin {
+        user = config.my.user.name;
+        command = "${startHyprland} -- --locked-cmd ${lib.getExe pkgs.hyprlock}";
+      };
       settings.default_session.command = lib.concatStringsSep " " [
         (lib.getExe pkgs.tuigreet)
         "--time"
@@ -29,9 +54,13 @@
         "--remember-session"
         "--asterisks"
         "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
-        "--cmd ${lib.getExe' config.programs.hyprland.package "start-hyprland"}"
+        "--cmd ${startHyprland}"
       ];
     };
+
+    # Lock screen, allowed to check passwords (looks: modules/home/desktop/)
+    environment.systemPackages = [ pkgs.hyprlock ];
+    security.pam.services.hyprlock = { };
 
     # File picker dialogs for apps that use portals (browsers, Electron, Flatpak)
     xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
@@ -47,7 +76,7 @@
       packages = with pkgs; [
         noto-fonts
         noto-fonts-color-emoji
-        font-awesome # icons in Waybar
+        nerd-fonts.jetbrains-mono # desktop font, with the icons in Waybar
       ];
     };
   };
