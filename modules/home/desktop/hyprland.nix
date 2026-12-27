@@ -27,7 +27,7 @@ in
         autoLoad = false;
         content = "return ${lib.generators.toLua { } colors}";
       };
-      # The monitor names from the host file, for hyprland.lua
+      # The monitors from the host file, for hyprland.lua
       extraLuaFiles.monitors = {
         autoLoad = false;
         content = "return ${lib.generators.toLua { } osConfig.desktop.hyprland.monitors}";

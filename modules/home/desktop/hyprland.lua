@@ -5,7 +5,7 @@
 -- validates it with `Hyprland --verify-config`.
 
 local colors   = require("theme")    -- the colours from theme.nix
-local monitors = require("monitors") -- the monitor names from the host file
+local monitors = require("monitors") -- the monitors from the host file
 local keyboard = require("keyboard") -- the keyboard layout from locale.nix
 
 
@@ -13,8 +13,8 @@ local keyboard = require("keyboard") -- the keyboard layout from locale.nix
 ---- MONITORS ----
 ------------------
 
--- Uses each monitor's preferred mode. To pin resolution and refresh rate:
--- hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
+-- Every monitor works by itself. To change one, set desktop.hyprland.monitors in
+-- the host file.
 hl.monitor({
     output   = "",
     mode     = "preferred",
@@ -22,15 +22,21 @@ hl.monitor({
     scale    = "auto",
 })
 
--- Gives each monitor listed in the host file (desktop.hyprland.monitors) its
--- own workspaces, for example 1-5 and 6-10 with two monitors. They always
--- exist, so each monitor's bar shows its own.
+-- Gives each monitor listed in the host file its own workspaces, for example 1-5
+-- and 6-10 with two monitors. They always exist, so each monitor's bar shows
+-- its own.
 local perMonitor = math.min(5, 10 // math.max(1, #monitors))
-for m, name in ipairs(monitors) do
+for m, monitor in ipairs(monitors) do
+    hl.monitor({
+        output   = monitor.name,
+        mode     = monitor.mode,
+        position = monitor.position,
+        scale    = monitor.scale,
+    })
     for i = 1, perMonitor do
         hl.workspace_rule({
             workspace  = tostring((m - 1) * perMonitor + i),
-            monitor    = name,
+            monitor    = monitor.name,
             default    = i == 1, -- shown first on its monitor
             persistent = true,
         })
