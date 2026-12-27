@@ -110,7 +110,7 @@ hl.animation({ leaf = "layers",     enabled = true, speed = 4, bezier = "smooth"
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "smooth", style = "slide" })
 
 -- Blur what's behind the transparent bar, launcher and notifications.
--- kitty is transparent too; its opacity is set in hyprland.nix. Other apps,
+-- kitty is transparent too; its opacity is set in kitty.nix. Other apps,
 -- games and videos stay fully opaque.
 hl.layer_rule({
     name  = "glass",
