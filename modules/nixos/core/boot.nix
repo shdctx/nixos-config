@@ -1,7 +1,8 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   boot = {
-    kernelPackages = pkgs.linuxPackages_zen;
+    # A device can choose another kernel in its host file
+    kernelPackages = lib.mkDefault pkgs.linuxPackages_zen;
 
     loader = {
       systemd-boot = {

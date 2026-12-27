@@ -1,4 +1,9 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   home-manager = {
     useGlobalPkgs = true;
@@ -7,9 +12,14 @@
     backupFileExtension = "backup";
     extraSpecialArgs = { inherit inputs; };
 
-    users.${config.mainUser}.imports = [
-      ../../home
-      ../../../users/${config.mainUser}.nix
-    ];
+    users.${config.mainUser} = {
+      imports = [
+        ../../home
+        ../../../users/${config.mainUser}.nix
+      ];
+
+      # Each device keeps the release it was first installed with
+      home.stateVersion = lib.mkDefault config.system.stateVersion;
+    };
   };
 }

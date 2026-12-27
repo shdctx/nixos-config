@@ -7,7 +7,7 @@
 
   # The password isn't set here. Set it after nixos-install and BEFORE the first
   # restart, otherwise you can't get past the lock screen:
-  #   sudo nixos-enter --root /mnt -c 'passwd shdctx'
+  #   sudo nixos-enter --root /mnt -c 'passwd <user>'
   config.users.users.${config.mainUser} = {
     isNormalUser = true;
     extraGroups = [
