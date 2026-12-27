@@ -1,89 +1,349 @@
 # nixos-config
 
-NixOS and Home Manager configuration for my devices. Shared modules describe
-what is possible, and each device has one short file that says what it uses.
+NixOS and Home Manager configuration for my devices.
 
-## Layout
+Shared modules describe what is **possible**. Each device has one short file that
+says what it **uses**.
 
-| Path | Contents |
-|---|---|
-| `hosts/<device>/` | One folder per device: its switches, disk layout and hardware |
-| `users/<user>.nix` | Personal Home Manager settings, the same on every device |
-| `modules/nixos/core/` | Basics for every device: boot, network, language, user |
-| `modules/nixos/device/` | `device.*`: hardware, and never sleeping |
-| `modules/nixos/desktop/` | `desktop.*`: the Hyprland desktop, system side |
-| `modules/nixos/features/` | `features.*`: app groups, audio, automatic updates |
-| `modules/nixos/profiles/` | `profiles.*`: ready-made sets of the above |
-| `modules/home/` | Per-user side of the desktop: theme, bar, terminal, ... |
-| `lib/`, `checks.nix` | Helpers for `flake.nix`, and what `nix flake check` runs |
+- [How it works](#how-it-works)
+- [Apply a change](#apply-a-change)
+- [Examples](#examples)
+- [All switches](#all-switches)
+- [Add a device](#add-a-device)
+- [Install a device](#install-a-device)
+- [Updates and undoing them](#updates-and-undoing-them)
 
-Every `.nix` file below `modules/nixos` and `modules/home` is loaded
-automatically, and every folder in `hosts/` is a device. Nix only sees files git
-knows about, so run `git add` on new files first.
+## How it works
 
-## Common changes
+```text
+hosts/<device>/       what one device uses: start here
+users/<user>.nix      personal settings, the same on every device
+modules/nixos/
+  core/               always on: boot, network, language, user
+  device/             device.*    hardware and disk
+  desktop/            desktop.*   Hyprland
+  features/           features.*  app groups, audio, automatic updates
+  profiles/           profiles.*  sets of the above
+modules/home/         the look and programs of the desktop
+```
 
-- **Add an app:** add the package to the matching file in `modules/nixos/features/`.
-- **Add a feature:** copy a file in `modules/nixos/features/`, rename its option,
-  and switch it on in `hosts/<device>/default.nix`.
-- **Turn off part of a profile:** for example `features.office.enable = false;`
-  in the host file. Host files win over profiles.
-- **Change the look:** colours, font and wallpaper are in
-  `modules/home/desktop/theme.nix`, keybindings in `hyprland.lua` next to it.
+Three rules explain the rest:
 
-Then check and apply it:
+1. **The path tells you the switch.** `features.gaming.enable` is defined in
+   `modules/nixos/features/gaming.nix`.
+2. **New files are found automatically.** Every `.nix` file in `modules/` is
+   loaded, and every folder in `hosts/` is a device. Nix only sees files that git
+   knows, so run `git add` on new ones.
+3. **The host file wins.** A profile only sets defaults, which a device can change.
+
+## Apply a change
+
+Run these in the repository:
 
 ```bash
+git add .
 nix fmt
 nix flake check
 sudo nixos-rebuild switch --flake .
 ```
 
+`nix flake check` finds mistakes before anything changes. `--flake .` picks the
+device with the same name as the PC you're on.
+
+## Examples
+
+### Turn something on or off
+
+```nix
+# hosts/<device>/default.nix
+profiles.workstation.enable = true; # the desktop and everyday apps ...
+features.office.enable = false; # ... but without the office apps
+features.gaming.enable = true; # and with games
+```
+
+### Add an app
+
+Find its name at [search.nixos.org](https://search.nixos.org) and add it to the
+group it fits:
+
+```nix
+# modules/nixos/features/media.nix
+environment.systemPackages = with pkgs; [
+  vlc # video player
+  spotify
+  gimp # new
+];
+```
+
+Every device with `features.media` gets it. Some apps have an option, which also
+sets up what they need. If there is one, use it instead of the package:
+
+```nix
+# modules/nixos/features/media.nix
+programs.obs-studio.enable = true;
+```
+
+### Add an app to one device only
+
+```nix
+# hosts/<device>/default.nix
+{ pkgs, ... }: # replaces the first { of the file
+{
+  environment.systemPackages = [ pkgs.gimp ];
+  # ... the rest of the file
+}
+```
+
+### Add a feature
+
+Create one file. Nothing else needs to import it:
+
+```nix
+# modules/nixos/features/notes.nix
+# Note-taking apps.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  options.features.notes.enable = lib.mkEnableOption "note-taking apps";
+
+  config = lib.mkIf config.features.notes.enable {
+    environment.systemPackages = with pkgs; [
+      obsidian
+    ];
+  };
+}
+```
+
+Then switch it on in the host file with `features.notes.enable = true;`. If every
+workstation should have it, add this to `modules/nixos/profiles/workstation.nix`:
+
+```nix
+notes.enable = lib.mkDefault true;
+```
+
+### Set up monitors
+
+This is optional: monitors work by themselves. Listing their names gives each one
+its own workspaces. `hyprctl monitors` shows the names.
+
+```nix
+# hosts/<device>/default.nix
+desktop.hyprland.monitors = [
+  "DP-1"
+  "DP-2"
+];
+```
+
+Only if the automatic settings are wrong, use a set instead of the name. `mode`,
+`position` and `scale` are each optional:
+
+```nix
+# hosts/<device>/default.nix
+desktop.hyprland.monitors = [
+  {
+    name = "DP-1";
+    mode = "2560x1440@165";
+    position = "0x0";
+  }
+  {
+    name = "DP-2";
+    position = "2560x0"; # to the right of DP-1
+    scale = 1.25;
+  }
+];
+```
+
+### Change the look or the shortcuts
+
+| What | Where |
+|---|---|
+| Colours, font, wallpaper | `modules/home/desktop/theme.nix` |
+| Shortcuts, gaps, animations | `modules/home/desktop/hyprland.lua` |
+| Bar | `modules/home/desktop/waybar.nix` and `waybar.css` |
+| Terminal, launcher, notifications | `kitty.nix`, `fuzzel.nix`, `mako.nix` in the same folder |
+
+For example, a shortcut that opens the browser with Super + B:
+
+```lua
+-- modules/home/desktop/hyprland.lua
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("brave"))
+```
+
+### Change personal settings
+
+For yourself, on every device:
+
+```nix
+# users/<user>.nix
+{
+  programs.git = {
+    enable = true;
+    settings.user = {
+      name = "Your Name";
+      email = "you@example.com";
+    };
+  };
+}
+```
+
+### Use another keyboard layout or kernel
+
+German and the zen kernel are the defaults. One device can differ:
+
+```nix
+# hosts/<device>/default.nix (the kernel needs { pkgs, ... }: at the top)
+services.xserver.xkb.layout = "us";
+boot.kernelPackages = pkgs.linuxPackages_latest;
+```
+
+## All switches
+
+| Switch | What it does | In the workstation profile |
+|---|---|---|
+| `mainUser` | Name of your account (required) | |
+| `profiles.workstation.enable` | Turns on everything marked ✓ | |
+| `desktop.hyprland.enable` | Hyprland desktop with its bar, launcher and lock screen | ✓ |
+| `desktop.hyprland.autoLogin` | Log in by itself and start locked | |
+| `desktop.hyprland.monitors` | Workspaces and settings per monitor | |
+| `features.audio.enable` | Sound | ✓ |
+| `features.browser.enable` | Brave with extensions | ✓ |
+| `features.communication.enable` | Discord, TeamSpeak, Thunderbird | ✓ |
+| `features.development.enable` | VS Code, Nix language server | ✓ |
+| `features.media.enable` | VLC, Spotify | ✓ |
+| `features.office.enable` | LibreOffice with spell checking | ✓ |
+| `features.gaming.enable` | Steam, MangoHud | |
+| `features.cybersecurity.enable` | Nmap, Wireshark, Burp Suite, ... | |
+| `features.remoteDesktop.enable` | Sunshine, RustDesk | |
+| `features.vpn.enable` | Tailscale, WireGuard | |
+| `features.autoUpdate.enable` | Follow the `main` branch by itself | |
+| `features.autoUpdate.branch` | Branch to follow, `main` by default | |
+| `features.autoUpdate.directory` | Where the repository is, `~/nixos-config` by default | |
+| `device.disk` | Disk to install on, with the standard layout | |
+| `device.cpu.amd.enable` | AMD processor | |
+| `device.gpu.amd.enable` | AMD graphics card | |
+| `device.bluetooth.enable` | Bluetooth | |
+| `device.alwaysOn.enable` | Never sleep | |
+
 ## Add a device
 
-1. Copy `hosts/shdctx` to `hosts/<device>`. The folder name becomes the host name.
-2. In its `default.nix`, choose the profile, features and hardware. Set
-   `system.stateVersion` to the release you install, then never change it.
-3. Only AMD hardware has modules so far. For an Intel CPU or an NVIDIA GPU, add a
-   file to `modules/nixos/device/`.
+Create a folder in `hosts/`. Its name becomes the name of the device. A complete
+example for a laptop:
+
+```nix
+# hosts/laptop/default.nix
+{
+  imports = [ ./hardware-configuration.nix ];
+
+  mainUser = "shdctx";
+  profiles.workstation.enable = true;
+
+  device = {
+    disk = "/dev/disk/by-id/CHANGE-ME"; # installing ERASES this disk
+    cpu.amd.enable = true;
+    gpu.amd.enable = true;
+    bluetooth.enable = true;
+  };
+
+  # The NixOS release you install. Never change it afterwards.
+  system.stateVersion = "26.11";
+}
+```
+
+Copy `hosts/shdctx/hardware-configuration.nix` next to it as a placeholder. The
+real one is created during the installation.
+
+- **Another user:** set `mainUser` and create `users/<name>.nix`. `{ }` is enough.
+- **Intel or NVIDIA:** there are only modules for AMD so far. Add one to
+  `modules/nixos/device/`, with `amd-cpu.nix` or `amd-gpu.nix` as a template.
+- **Another disk layout:** leave out `device.disk` and define the file systems in
+  the host folder.
 
 ## Install a device
 
 > [!WARNING]
-> This erases the whole disk set in `hosts/<device>/disko.nix`.
+> This erases the whole disk set in `device.disk`.
 
-Boot the NixOS installer, clone this repository and run these inside it:
+Start the PC from the NixOS installer and connect it to the internet. Replace
+`<device>` and `<user>` in the commands.
 
-1. Find the disk with `ls -l /dev/disk/by-id/` and set it in `disko.nix`.
-2. Partition and mount it:
-
-   ```bash
-   sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount hosts/<device>/disko.nix
-   ```
-
-3. Replace the hardware file with the real one:
+1. Get this repository:
 
    ```bash
-   nixos-generate-config --no-filesystems --root /mnt --show-hardware-config > hosts/<device>/hardware-configuration.nix
+   nix-shell -p git
+   git clone https://github.com/shdctx/nixos-config
+   cd nixos-config
    ```
 
-4. Run `git add .`, then install:
+2. Find the disk and set it as `device.disk` in `hosts/<device>/default.nix`:
+
+   ```bash
+   ls -l /dev/disk/by-id/
+   ```
+
+3. Detect the hardware:
+
+   ```bash
+   nixos-generate-config --no-filesystems --show-hardware-config > hosts/<device>/hardware-configuration.nix
+   git add .
+   ```
+
+4. Erase, partition and mount the disk:
+
+   ```bash
+   sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount --flake .#<device>
+   ```
+
+5. Install:
 
    ```bash
    sudo nixos-install --flake .#<device>
    ```
 
-5. Set the password **before** restarting, or you can't get past the lock screen:
+6. Set your password **before restarting**. Without it, you can't log in:
 
    ```bash
    sudo nixos-enter --root /mnt -c 'passwd <user>'
    ```
 
-6. Commit and push the changed host files.
+7. Keep the repository, including your changes, and restart:
 
-## Automatic updates
+   ```bash
+   sudo cp -r . /mnt/home/<user>/nixos-config
+   sudo nixos-enter --root /mnt -c 'chown -R <user>:users /home/<user>/nixos-config'
+   reboot
+   ```
 
-With `features.autoUpdate.enable`, a device pulls `main` into `~/nixos-config`
-after every boot and builds it for the next one. Merging to `main` therefore
-installs a change. This needs a clone at that path, and it skips the update if
-the clone has uncommitted changes or is on another branch.
+Afterwards, commit and push the changes in `~/nixos-config`. With
+`features.remoteDesktop`, also open <https://localhost:47990> right away and set
+Sunshine's login, because until then anyone on your network can claim it.
+
+## Updates and undoing them
+
+**Automatic:** with `features.autoUpdate`, a device pulls `main` into
+`~/nixos-config` two minutes after every boot and builds it for the next boot. So
+**merging to `main` installs a change**. It skips the update while the folder has
+uncommitted changes or another branch checked out. To see what it did:
+
+```bash
+journalctl -b -u nixos-config-pull -u nixos-config-update
+```
+
+**New package versions:** Renovate updates `flake.lock` on GitHub. By hand:
+
+```bash
+nix flake update
+sudo nixos-rebuild switch --flake .
+```
+
+**Undo:** choose an older entry in the boot menu, or go back one version:
+
+```bash
+sudo nixos-rebuild switch --rollback
+```
+
+Then also revert the commit on `main`, or the next automatic update brings the
+change back.
