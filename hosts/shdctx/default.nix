@@ -1,10 +1,7 @@
 # Control panel for the desktop PC: switch components on or off here. The
 # options are defined in modules/nixos, in the folder of the same name.
 {
-  imports = [
-    ./hardware-configuration.nix
-    ./disko.nix
-  ];
+  imports = [ ./hardware-configuration.nix ];
 
   mainUser = "shdctx";
 
@@ -13,6 +10,9 @@
 
   # What the hardware is and how it behaves
   device = {
+    # Installing ERASES this whole disk. It's a placeholder on purpose, so that
+    # installing stops until you choose one: ls -l /dev/disk/by-id/
+    disk = "/dev/disk/by-id/CHANGE-ME";
     cpu.amd.enable = true;
     gpu.amd.enable = true;
     bluetooth.enable = true;
@@ -38,9 +38,6 @@
     # Pull this repository on every boot and build it for the next boot
     autoUpdate.enable = true;
   };
-
-  # Check the btrfs file system for errors once a month
-  services.btrfs.autoScrub.enable = true;
 
   # The NixOS release this PC was first installed with. Leave it unchanged,
   # even after updates: https://nixos.org/manual/nixos/unstable/options#opt-system.stateVersion

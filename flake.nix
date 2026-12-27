@@ -10,7 +10,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Declarative disk layout (see hosts/shdctx/disko.nix)
+    # Declarative disk layout (see modules/nixos/device/disk.nix)
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

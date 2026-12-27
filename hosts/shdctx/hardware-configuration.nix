@@ -3,7 +3,7 @@
 #
 #   nixos-generate-config --no-filesystems --root /mnt --show-hardware-config
 #
-# File systems are defined in ./disko.nix, so they are left out here.
+# File systems are defined by device.disk, so they are left out here.
 {
   config,
   lib,
