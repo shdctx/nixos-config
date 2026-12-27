@@ -5,7 +5,7 @@
 
   mainUser = "shdctx";
 
-  # Hyprland, audio and everyday apps
+  # Hyprland and everyday apps
   profiles.workstation.enable = true;
 
   # What the hardware is and how it behaves

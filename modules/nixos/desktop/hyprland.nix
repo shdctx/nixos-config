@@ -66,6 +66,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Also turns on sound, portals, polkit and dconf
     programs.hyprland.enable = true;
 
     # With autoLogin, the device goes straight to the desktop after booting,
@@ -94,22 +95,13 @@ in
     environment.systemPackages = [ pkgs.hyprlock ];
     security.pam.services.hyprlock = { };
 
-    # File picker dialogs for apps that use portals (browsers, Electron, Flatpak)
-    xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-
     # Run Electron and Chromium apps natively on Wayland
     environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
-    security.polkit.enable = true;
-    programs.dconf.enable = true; # settings storage for GTK apps
-
-    fonts = {
-      enableDefaultPackages = true;
-      packages = with pkgs; [
-        noto-fonts
-        noto-fonts-color-emoji
-        nerd-fonts.jetbrains-mono # desktop font (see theme.nix), with the icons in Waybar
-      ];
-    };
+    fonts.packages = with pkgs; [
+      noto-fonts
+      noto-fonts-color-emoji
+      nerd-fonts.jetbrains-mono # desktop font (see theme.nix), with the icons in Waybar
+    ];
   };
 }

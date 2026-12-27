@@ -8,7 +8,6 @@
     desktop.hyprland.enable = lib.mkDefault true;
 
     features = {
-      audio.enable = lib.mkDefault true;
       browser.enable = lib.mkDefault true;
       communication.enable = lib.mkDefault true;
       development.enable = lib.mkDefault true;

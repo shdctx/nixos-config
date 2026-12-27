@@ -6,7 +6,7 @@
 #      so the new system is used from the next boot on.
 #
 # It does nothing if there are uncommitted changes in the clone or if another
-# branch is checked out, so it never touches work in progress.
+# branch is checked out.
 # Logs: journalctl -b -u nixos-config-pull -u nixos-config-update
 {
   config,
@@ -15,7 +15,8 @@
   ...
 }:
 let
-  cfg = config.features.autoUpdate;
+  directory = "/home/${config.mainUser}/nixos-config";
+  branch = "main";
 
   pull = pkgs.writeShellApplication {
     name = "nixos-config-pull";
@@ -24,7 +25,7 @@ let
       pkgs.openssh
     ];
     text = ''
-      cd ${lib.escapeShellArg cfg.directory}
+      cd ${lib.escapeShellArg directory}
 
       if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
         echo "Uncommitted changes in $PWD, skipping the update." >&2
@@ -32,8 +33,8 @@ let
       fi
 
       branch="$(git symbolic-ref --short HEAD)"
-      if [ "$branch" != ${lib.escapeShellArg cfg.branch} ]; then
-        echo "Branch '$branch' is checked out instead of '${cfg.branch}', skipping the update." >&2
+      if [ "$branch" != ${lib.escapeShellArg branch} ]; then
+        echo "Branch '$branch' is checked out instead of '${branch}', skipping the update." >&2
         exit 1
       fi
 
@@ -55,33 +56,18 @@ let
   };
 in
 {
-  options.features.autoUpdate = {
-    enable = lib.mkEnableOption "pulling this repository on every boot and building it for the next boot";
+  options.features.autoUpdate.enable = lib.mkEnableOption "pulling this repository on every boot and building it for the next boot";
 
-    directory = lib.mkOption {
-      type = lib.types.str;
-      default = "/home/${config.mainUser}/nixos-config";
-      defaultText = lib.literalExpression ''"/home/''${config.mainUser}/nixos-config"'';
-      description = "Local git clone of this repository.";
-    };
-
-    branch = lib.mkOption {
-      type = lib.types.str;
-      default = "main";
-      description = "Branch to follow.";
-    };
-  };
-
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf config.features.autoUpdate.enable {
     # The system is built by root from a clone owned by the user. Git and Nix
     # refuse to open another user's repository unless it's marked as safe.
-    programs.git.config.safe.directory = [ cfg.directory ];
+    programs.git.config.safe.directory = [ directory ];
 
     systemd.services.nixos-config-pull = {
       description = "Pull the latest nixos-config";
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
-      unitConfig.ConditionPathExists = "${cfg.directory}/.git";
+      unitConfig.ConditionPathExists = "${directory}/.git";
       serviceConfig = {
         Type = "oneshot";
         User = config.mainUser;
@@ -93,7 +79,7 @@ in
       description = "Build the latest nixos-config for the next boot";
       requires = [ "nixos-config-pull.service" ];
       after = [ "nixos-config-pull.service" ];
-      unitConfig.ConditionPathExists = "${cfg.directory}/.git";
+      unitConfig.ConditionPathExists = "${directory}/.git";
       path = [
         config.nix.package
         pkgs.git
@@ -107,7 +93,7 @@ in
       };
       script = ''
         ${config.system.build.nixos-rebuild}/bin/nixos-rebuild boot \
-          --flake ${lib.escapeShellArg "${cfg.directory}#${config.networking.hostName}"} \
+          --flake ${lib.escapeShellArg "${directory}#${config.networking.hostName}"} \
           --no-update-lock-file
       '';
     };
