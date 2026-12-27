@@ -45,6 +45,8 @@ in
         background_opacity = "0.72";
         window_padding_width = 12;
         confirm_os_window_close = 0;
+        # Otherwise kitty reopens maximized, on top of the other windows
+        remember_window_size = "no";
         cursor_shape = "beam";
         background = "#${colors.background}";
         foreground = "#${colors.text}";
