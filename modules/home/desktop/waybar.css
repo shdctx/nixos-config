@@ -1,0 +1,81 @@
+/* Look of the bar: floating, see-through islands. Colours: theme.nix */
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @text;
+}
+
+#workspaces,
+#window,
+#clock,
+#tray,
+#pulseaudio,
+#network,
+#cpu,
+#memory {
+  background: alpha(@background, 0.6);
+  border: 1px solid alpha(@accent, 0.25);
+  border-radius: 12px;
+  padding: 5px 13px;
+}
+
+#workspaces {
+  padding: 3px 4px;
+}
+
+#workspaces button {
+  color: @muted;
+  border-radius: 9px;
+  padding: 2px 9px;
+  margin: 0 1px;
+}
+
+#workspaces button:hover {
+  background: alpha(@accent, 0.25);
+  color: @text;
+}
+
+#workspaces button.active {
+  background: linear-gradient(45deg, @accent, @accent2);
+  color: @background;
+  font-weight: bold;
+}
+
+#workspaces button.urgent {
+  background: @critical;
+  color: @text;
+}
+
+#clock {
+  font-weight: bold;
+}
+
+#pulseaudio,
+#network,
+#cpu,
+#memory {
+  color: @accent2;
+}
+
+#pulseaudio.muted,
+#network.disconnected {
+  color: @muted;
+}
+
+/* Hide the title island and the tray while they're empty */
+window#waybar.empty #window,
+#tray.empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+tooltip {
+  background: alpha(@background, 0.95);
+  border: 1px solid alpha(@accent, 0.4);
+  border-radius: 10px;
+}

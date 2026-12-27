@@ -6,6 +6,9 @@
   pkgs,
   ...
 }:
+let
+  startHyprland = lib.getExe' config.programs.hyprland.package "start-hyprland";
+in
 {
   options.my.desktop.hyprland.enable = lib.mkEnableOption "the Hyprland desktop";
 
@@ -18,10 +21,17 @@
       withUWSM = true;
     };
 
-    # Text login screen. Starts Hyprland by default; F3 picks another session.
+    # After booting, the PC logs in by itself and goes straight to the desktop,
+    # which starts locked: background services such as Sunshine already run
+    # behind the lock screen. If the lock screen crashes, the desktop stays
+    # locked. Logging out leads to a normal text login (F3 picks a session).
     services.greetd = {
       enable = true;
       useTextGreeter = true;
+      settings.initial_session = {
+        user = config.my.user.name;
+        command = "${startHyprland} -- --locked-cmd ${lib.getExe pkgs.hyprlock}";
+      };
       settings.default_session.command = lib.concatStringsSep " " [
         (lib.getExe pkgs.tuigreet)
         "--time"
@@ -29,9 +39,13 @@
         "--remember-session"
         "--asterisks"
         "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
-        "--cmd ${lib.getExe' config.programs.hyprland.package "start-hyprland"}"
+        "--cmd ${startHyprland}"
       ];
     };
+
+    # Lock screen, allowed to check passwords (looks: modules/home/desktop/)
+    environment.systemPackages = [ pkgs.hyprlock ];
+    security.pam.services.hyprlock = { };
 
     # File picker dialogs for apps that use portals (browsers, Electron, Flatpak)
     xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
@@ -47,7 +61,7 @@
       packages = with pkgs; [
         noto-fonts
         noto-fonts-color-emoji
-        font-awesome # icons in Waybar
+        nerd-fonts.jetbrains-mono # desktop font, with the icons in Waybar
       ];
     };
   };
