@@ -4,7 +4,5 @@
 # removes its per-user settings.
 { lib, ... }:
 {
-  imports = lib.filter (path: lib.hasSuffix ".nix" (toString path) && path != ./default.nix) (
-    lib.filesystem.listFilesRecursive ./.
-  );
+  imports = import ../../lib/import-modules.nix { inherit lib; } ./.;
 }
