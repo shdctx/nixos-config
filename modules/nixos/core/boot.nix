@@ -6,7 +6,7 @@
 
     loader = {
       systemd-boot = {
-        enable = true;
+        enable = lib.mkDefault true;
         configurationLimit = 10;
       };
       efi.canTouchEfiVariables = true;

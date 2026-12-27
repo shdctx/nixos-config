@@ -16,6 +16,7 @@
     cpu.amd.enable = true;
     gpu.amd.enable = true;
     bluetooth.enable = true;
+    secureBoot.enable = true; # finish the setup as described in the README
     alwaysOn.enable = true; # never sleep, so Moonlight can always connect
   };
 
