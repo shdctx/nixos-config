@@ -7,7 +7,7 @@
   ...
 }:
 let
-  inherit (config.theme) colors wallpaper;
+  inherit (config.theme) colors font wallpaper;
 in
 {
   config = lib.mkIf osConfig.desktop.hyprland.enable {
@@ -38,7 +38,7 @@ in
             text = "$TIME";
             color = "rgb(${colors.text})";
             font_size = 110;
-            font_family = "JetBrainsMono Nerd Font";
+            font_family = font;
             position = "0, 180";
             halign = "center";
             valign = "center";
@@ -48,7 +48,7 @@ in
             text = ''cmd[update:60000] LC_TIME=C date +"%A, %-d %B"'';
             color = "rgb(${colors.accent2})";
             font_size = 22;
-            font_family = "JetBrainsMono Nerd Font";
+            font_family = font;
             position = "0, 80";
             halign = "center";
             valign = "center";

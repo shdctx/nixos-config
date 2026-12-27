@@ -33,6 +33,12 @@ in
         content = "return ${lib.generators.toLua { } osConfig.desktop.hyprland.monitors}";
       };
 
+      # The keyboard layout from modules/nixos/core/locale.nix, for hyprland.lua
+      extraLuaFiles.keyboard = {
+        autoLoad = false;
+        content = "return ${lib.generators.toLua { } osConfig.services.xserver.xkb.layout}";
+      };
+
       # Give services started with the session (Waybar, portals, ...) the full
       # session environment
       systemd.variables = [ "--all" ];

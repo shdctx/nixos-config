@@ -6,6 +6,7 @@
 
 local colors   = require("theme")    -- the colours from theme.nix
 local monitors = require("monitors") -- the monitor names from the host file
+local keyboard = require("keyboard") -- the keyboard layout from locale.nix
 
 
 ------------------
@@ -126,7 +127,7 @@ hl.layer_rule({
 
 hl.config({
     input = {
-        kb_layout    = "de",
+        kb_layout    = keyboard,
         follow_mouse = 1,
         sensitivity  = 0, -- -1.0 to 1.0, 0 means no change
     },

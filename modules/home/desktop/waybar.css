@@ -1,6 +1,5 @@
-/* Look of the bar: floating, see-through islands. Colours: theme.nix */
+/* Look of the bar: floating, see-through islands. Colours and font: theme.nix */
 * {
-  font-family: "JetBrainsMono Nerd Font";
   font-size: 13px;
   min-height: 0;
 }

@@ -1,3 +1,4 @@
+{ config, lib, ... }:
 {
   time.timeZone = "Europe/Berlin";
 
@@ -17,8 +18,8 @@
     };
   };
 
-  # German keyboard on the console and login screen. Hyprland has its own
-  # setting in modules/home/desktop/hyprland.lua.
-  console.keyMap = "de";
-  services.xserver.xkb.layout = "de";
+  # German keyboard everywhere: the console, the login screen and Hyprland. A
+  # device with another keyboard can set the layout in its host file.
+  services.xserver.xkb.layout = lib.mkDefault "de";
+  console.keyMap = lib.mkDefault config.services.xserver.xkb.layout;
 }

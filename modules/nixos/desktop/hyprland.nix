@@ -76,7 +76,7 @@ in
       packages = with pkgs; [
         noto-fonts
         noto-fonts-color-emoji
-        nerd-fonts.jetbrains-mono # desktop font, with the icons in Waybar
+        nerd-fonts.jetbrains-mono # desktop font (see theme.nix), with the icons in Waybar
       ];
     };
   };

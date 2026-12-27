@@ -1,4 +1,4 @@
-# The app launcher (SUPER + R). Colours: theme.nix
+# The app launcher (SUPER + R). Colours and font: theme.nix
 {
   config,
   lib,
@@ -6,8 +6,7 @@
   ...
 }:
 let
-  inherit (config.theme) colors;
-  font = "JetBrainsMono Nerd Font";
+  inherit (config.theme) colors font;
 in
 {
   config = lib.mkIf osConfig.desktop.hyprland.enable {

@@ -1,4 +1,4 @@
-# The bar at the top. Its look is in waybar.css, the colours in theme.nix.
+# The bar at the top. Its look is in waybar.css, the colours and font in theme.nix.
 {
   config,
   lib,
@@ -6,9 +6,11 @@
   ...
 }:
 let
+  inherit (config.theme) colors font;
+
   # Makes the colours from theme.nix available in waybar.css as @accent etc.
   cssColors = lib.concatStrings (
-    lib.mapAttrsToList (name: hex: "@define-color ${name} #${hex};\n") config.theme.colors
+    lib.mapAttrsToList (name: hex: "@define-color ${name} #${hex};\n") colors
   );
 in
 {
@@ -16,7 +18,12 @@ in
     programs.waybar = {
       enable = true;
       systemd.enable = true;
-      style = cssColors + builtins.readFile ./waybar.css;
+      style = ''
+        ${cssColors}
+        * { font-family: "${font}"; }
+
+        ${builtins.readFile ./waybar.css}
+      '';
 
       settings.main = {
         layer = "top";
