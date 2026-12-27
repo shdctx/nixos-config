@@ -1,8 +1,6 @@
 # For devices that must always be reachable, for example with Moonlight: turns
 # sleep off for everything, including menus, apps and the sleep key.
-#
-# Nothing turns the screen off or locks it after a while either. That would
-# need an idle program such as hypridle, which isn't installed.
+# Nothing turns the screen off or locks it after a while either.
 { config, lib, ... }:
 {
   options.device.alwaysOn.enable = lib.mkEnableOption "never letting the device sleep";

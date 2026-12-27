@@ -1,5 +1,6 @@
-# The lock screen. SUPER + L locks by hand; with autoLogin the device also
-# starts locked (see modules/nixos/desktop/hyprland.nix).
+# The lock screen. SUPER + L locks by hand, and a device always locks before it
+# sleeps. With autoLogin it also starts locked (see
+# modules/nixos/desktop/hyprland.nix).
 {
   config,
   lib,
@@ -11,6 +12,13 @@ let
 in
 {
   config = lib.mkIf osConfig.desktop.hyprland.enable {
+    # Holds back sleep until the screen is locked. Not needed on devices that
+    # never sleep.
+    services.hypridle = {
+      enable = !osConfig.device.alwaysOn.enable;
+      settings.general.before_sleep_cmd = "pidof hyprlock || hyprlock";
+    };
+
     programs.hyprlock = {
       enable = true;
       # Installed by the NixOS module, together with the permission to check
