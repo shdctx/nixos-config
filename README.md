@@ -22,7 +22,7 @@ modules/nixos/
   core/               always on: boot, network, language, user
   device/             device.*    hardware and disk
   desktop/            desktop.*   Hyprland
-  features/           features.*  app groups, audio, automatic updates
+  features/           features.*  app groups, automatic updates
   profiles/           profiles.*  sets of the above
 modules/home/         the look and programs of the desktop
 ```
@@ -48,7 +48,7 @@ sudo nixos-rebuild switch --flake .
 ```
 
 `nix flake check` finds mistakes before anything changes. `--flake .` picks the
-device with the same name as the PC you're on.
+device with the same name as the PC you're on. When it works, commit and push it.
 
 ## Examples
 
@@ -79,7 +79,7 @@ Every device with `features.media` gets it. Some apps have an option, which also
 sets up what they need. If there is one, use it instead of the package:
 
 ```nix
-# modules/nixos/features/media.nix
+# modules/nixos/features/media.nix, next to environment.systemPackages
 programs.obs-studio.enable = true;
 ```
 
@@ -119,9 +119,10 @@ Create one file. Nothing else needs to import it:
 ```
 
 Then switch it on in the host file with `features.notes.enable = true;`. If every
-workstation should have it, add this to `modules/nixos/profiles/workstation.nix`:
+workstation should have it, add it to the profile instead:
 
 ```nix
+# modules/nixos/profiles/workstation.nix, inside features = { ... }
 notes.enable = lib.mkDefault true;
 ```
 
@@ -187,16 +188,20 @@ For yourself, on every device:
       email = "you@example.com";
     };
   };
+  programs.gh.enable = true; # GitHub, log in once with: gh auth login
 }
 ```
 
-### Use another keyboard layout or kernel
+### Use another keyboard layout, time zone or kernel
 
-German and the zen kernel are the defaults. One device can differ:
+A German keyboard, Berlin time and the zen kernel are the defaults. One device
+can differ:
 
 ```nix
 # hosts/<device>/default.nix (the kernel needs { pkgs, ... }: at the top)
 services.xserver.xkb.layout = "us";
+# console.keyMap = "uk"; # only if the text console uses another name, as for "gb"
+time.timeZone = "Europe/London";
 boot.kernelPackages = pkgs.linuxPackages_latest;
 ```
 
@@ -206,10 +211,9 @@ boot.kernelPackages = pkgs.linuxPackages_latest;
 |---|---|---|
 | `mainUser` | Name of your account (required) | |
 | `profiles.workstation.enable` | Turns on everything marked ✓ | |
-| `desktop.hyprland.enable` | Hyprland desktop with its bar, launcher and lock screen | ✓ |
+| `desktop.hyprland.enable` | Hyprland desktop with sound, bar, launcher and lock screen | ✓ |
 | `desktop.hyprland.autoLogin` | Log in by itself and start locked | |
 | `desktop.hyprland.monitors` | Workspaces and settings per monitor | |
-| `features.audio.enable` | Sound | ✓ |
 | `features.browser.enable` | Brave with extensions | ✓ |
 | `features.communication.enable` | Discord, TeamSpeak, Thunderbird | ✓ |
 | `features.development.enable` | VS Code, Nix language server | ✓ |
@@ -217,11 +221,9 @@ boot.kernelPackages = pkgs.linuxPackages_latest;
 | `features.office.enable` | LibreOffice with spell checking | ✓ |
 | `features.gaming.enable` | Steam, MangoHud | |
 | `features.cybersecurity.enable` | Nmap, Wireshark, Burp Suite, ... | |
-| `features.remoteDesktop.enable` | Sunshine, RustDesk | |
+| `features.remoteDesktop.enable` | Sunshine (needs the desktop), RustDesk | |
 | `features.vpn.enable` | Tailscale, WireGuard | |
 | `features.autoUpdate.enable` | Follow the `main` branch by itself | |
-| `features.autoUpdate.branch` | Branch to follow, `main` by default | |
-| `features.autoUpdate.directory` | Where the repository is, `~/nixos-config` by default | |
 | `device.disk` | Disk to install on, with the standard layout | |
 | `device.cpu.amd.enable` | AMD processor | |
 | `device.gpu.amd.enable` | AMD graphics card | |
@@ -248,7 +250,8 @@ example for a laptop:
     bluetooth.enable = true;
   };
 
-  # The NixOS release you install. Never change it afterwards.
+  # The NixOS release at the first installation. An older one also works, but
+  # never change it afterwards.
   system.stateVersion = "26.11";
 }
 ```
@@ -259,16 +262,25 @@ real one is created during the installation.
 - **Another user:** set `mainUser` and create `users/<name>.nix`. `{ }` is enough.
 - **Intel or NVIDIA:** there are only modules for AMD so far. Add one to
   `modules/nixos/device/`, with `amd-cpu.nix` or `amd-gpu.nix` as a template.
+- **Locking:** a device locks by itself before it sleeps, for example when you close
+  the lid of a laptop.
+- **Encryption:** the standard disk layout is not encrypted.
 - **Another disk layout:** leave out `device.disk` and define the file systems in
   the host folder.
 
 ## Install a device
 
 > [!WARNING]
-> This erases the whole disk set in `device.disk`.
+> This erases the whole disk set in `device.disk`. Unplug every disk you don't
+> need, especially one installed with this configuration before: both would have
+> the same partition names.
 
-Start the PC from the NixOS installer and connect it to the internet. Replace
-`<device>` and `<user>` in the commands.
+Start the PC from the NixOS installer and connect it to the internet. Set the
+installer to **your keyboard layout** first, for example with `sudo loadkeys de` in
+the text installer or in the keyboard settings of the graphical one. Otherwise
+your password may be saved with the wrong characters.
+
+Replace `<device>` and `<user>` in the commands.
 
 1. Get this repository:
 
@@ -278,11 +290,15 @@ Start the PC from the NixOS installer and connect it to the internet. Replace
    cd nixos-config
    ```
 
-2. Find the disk and set it as `device.disk` in `hosts/<device>/default.nix`:
+2. Find the disk by its size and model, then its full name:
 
    ```bash
+   lsblk -o NAME,SIZE,MODEL
    ls -l /dev/disk/by-id/
    ```
+
+   Set it as `device.disk` in `hosts/<device>/default.nix`, for example
+   `/dev/disk/by-id/nvme-...`. Use the whole disk, not a name ending in `-part1`.
 
 3. Detect the hardware:
 
@@ -303,7 +319,10 @@ Start the PC from the NixOS installer and connect it to the internet. Replace
    sudo nixos-install --flake .#<device>
    ```
 
-6. Set your password **before restarting**. Without it, you can't log in:
+   At the end it asks for a root password. That one is for emergencies and is not
+   the password of your own account.
+
+6. Set your own password **before restarting**. Without it, you can't log in:
 
    ```bash
    sudo nixos-enter --root /mnt -c 'passwd <user>'
@@ -317,8 +336,12 @@ Start the PC from the NixOS installer and connect it to the internet. Replace
    reboot
    ```
 
-Afterwards, commit and push the changes in `~/nixos-config`. With
-`features.remoteDesktop`, also open <https://localhost:47990> right away and set
+Afterwards, in `~/nixos-config`, add your git name and GitHub login (see
+[Change personal settings](#change-personal-settings)) and
+[apply the change](#apply-a-change). Then run `gh auth login`, commit and push.
+Automatic updates pause until you do.
+
+With `features.remoteDesktop`, also open <https://localhost:47990> right away and set
 Sunshine's login, because until then anyone on your network can claim it.
 
 ## Updates and undoing them
@@ -326,7 +349,8 @@ Sunshine's login, because until then anyone on your network can claim it.
 **Automatic:** with `features.autoUpdate`, a device pulls `main` into
 `~/nixos-config` two minutes after every boot and builds it for the next boot. So
 **merging to `main` installs a change**. It skips the update while the folder has
-uncommitted changes or another branch checked out. To see what it did:
+uncommitted changes, another branch checked out, or unpushed commits while `main`
+has moved on. To see what it did:
 
 ```bash
 journalctl -b -u nixos-config-pull -u nixos-config-update
