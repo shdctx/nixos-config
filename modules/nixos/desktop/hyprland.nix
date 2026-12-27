@@ -13,18 +13,12 @@ in
   options.my.desktop.hyprland.enable = lib.mkEnableOption "the Hyprland desktop";
 
   config = lib.mkIf config.my.desktop.hyprland.enable {
-    programs.hyprland = {
-      enable = true;
-      # nixpkgs' prebuilt Hyprland is built with UWSM support. Matching it lets
-      # Hyprland be downloaded from the binary cache instead of compiled
-      # locally. It only adds a "Hyprland (UWSM)" entry to the login menu.
-      withUWSM = true;
-    };
+    programs.hyprland.enable = true;
 
     # After booting, the PC logs in by itself and goes straight to the desktop,
     # which starts locked: background services such as Sunshine already run
     # behind the lock screen. If the lock screen crashes, the desktop stays
-    # locked. Logging out leads to a normal text login (F3 picks a session).
+    # locked. Logging out leads to a normal text login.
     services.greetd = {
       enable = true;
       useTextGreeter = true;
