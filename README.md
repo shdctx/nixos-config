@@ -11,6 +11,7 @@ says what it **uses**.
 - [All switches](#all-switches)
 - [Add a device](#add-a-device)
 - [Install a device](#install-a-device)
+- [Turn on Secure Boot](#turn-on-secure-boot)
 - [Updates and undoing them](#updates-and-undoing-them)
 
 ## How it works
@@ -228,6 +229,7 @@ boot.kernelPackages = pkgs.linuxPackages_latest;
 | `device.cpu.amd.enable` | AMD processor | |
 | `device.gpu.amd.enable` | AMD graphics card | |
 | `device.bluetooth.enable` | Bluetooth | |
+| `device.secureBoot.enable` | Signed boot loader, see [Turn on Secure Boot](#turn-on-secure-boot) | |
 | `device.alwaysOn.enable` | Never sleep | |
 
 ## Add a device
@@ -271,11 +273,12 @@ real one is created during the installation.
 ## Install a device
 
 > [!WARNING]
-> This erases the whole disk set in `device.disk`. Unplug every disk you don't
-> need, especially one installed with this configuration before: both would have
+> This erases the whole disk set in `device.disk`, including any other system on it,
+> such as Windows. Back up first. Unplug every disk you don't need, especially one installed with this configuration before: both would have
 > the same partition names.
 
-Start the PC from the NixOS installer and connect it to the internet. Set the
+Turn Secure Boot off in the firmware settings, because the installer doesn't start
+with it. Then start the PC from the NixOS installer and connect it to the internet. Set the
 installer to **your keyboard layout** first, for example with `sudo loadkeys de` in
 the text installer or in the keyboard settings of the graphical one. Otherwise
 your password may be saved with the wrong characters.
@@ -285,7 +288,7 @@ Replace `<device>` and `<user>` in the commands.
 1. Get this repository:
 
    ```bash
-   nix-shell -p git
+   nix-shell -p git # only if the installer has no git
    git clone https://github.com/shdctx/nixos-config
    cd nixos-config
    ```
@@ -316,8 +319,12 @@ Replace `<device>` and `<user>` in the commands.
 5. Install:
 
    ```bash
-   sudo nixos-install --flake .#<device>
+   sudo nixos-install --flake .#<device> \
+     --option extra-substituters https://shdctx.cachix.org \
+     --option extra-trusted-public-keys shdctx.cachix.org-1:oqWi9CrRIr02yPsn95hFAYFExame6zOoSOGwHZM+LNQ=
    ```
+
+   The two options download what CI has already built instead of compiling it.
 
    At the end it asks for a root password. That one is for emergencies and is not
    the password of your own account.
@@ -344,6 +351,35 @@ Automatic updates pause until you do.
 With `features.remoteDesktop`, also open <https://localhost:47990> right away and set
 Sunshine's login, because until then anyone on your network can claim it.
 
+## Turn on Secure Boot
+
+With `device.secureBoot`, the firmware only starts a boot loader signed with this
+device's own key, and the boot loader refuses a changed menu or kernel. The key is
+created during the installation and every update is signed by itself. Do this once,
+after the installed system has started normally:
+
+1. In the firmware settings, delete the Secure Boot keys. Depending on the
+   mainboard, this is called "Clear Secure Boot keys" or "Reset to Setup Mode".
+2. Start NixOS and add your key. `--microsoft` also keeps Microsoft's keys, which
+   many graphics cards need to show a picture:
+
+   ```bash
+   sudo sbctl enroll-keys --microsoft
+   ```
+
+3. Turn Secure Boot on in the firmware settings and check it in NixOS:
+
+   ```bash
+   sudo sbctl status
+   ```
+
+`sbctl verify` lists the kernels as not signed. That's expected, because the boot
+loader checks them itself. If the device doesn't start, turn Secure Boot off again:
+everything also works without it.
+
+The disk isn't encrypted, so Secure Boot doesn't stop someone who removes the disk
+from reading or changing your files.
+
 ## Updates and undoing them
 
 **Automatic:** with `features.autoUpdate`, a device pulls `main` into
@@ -363,10 +399,11 @@ nix flake update
 sudo nixos-rebuild switch --flake .
 ```
 
-**Undo:** choose an older entry in the boot menu, or go back one version:
+**Undo:** choose an older entry in the boot menu, or go back one version by
+running this in the repository:
 
 ```bash
-sudo nixos-rebuild switch --rollback
+sudo nixos-rebuild switch --rollback --flake .
 ```
 
 Then also revert the commit on `main`, or the next automatic update brings the
