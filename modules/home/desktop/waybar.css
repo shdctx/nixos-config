@@ -40,6 +40,12 @@ window#waybar {
   color: @text;
 }
 
+/* Shown on this monitor, while another monitor is in use */
+#workspaces button.visible {
+  background: alpha(@accent, 0.3);
+  color: @text;
+}
+
 #workspaces button.active {
   background: linear-gradient(45deg, @accent, @accent2);
   color: @background;

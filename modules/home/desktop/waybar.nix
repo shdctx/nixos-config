@@ -39,7 +39,6 @@ in
           "memory"
         ];
 
-        "hyprland/workspaces".persistent-workspaces."*" = 5;
         "hyprland/window" = {
           max-length = 60;
           separate-outputs = true;

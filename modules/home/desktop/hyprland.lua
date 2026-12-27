@@ -20,6 +20,19 @@ hl.monitor({
     scale    = "auto",
 })
 
+-- Workspaces 1-5 belong to the first monitor, 6-10 to the second. They always
+-- exist, so each monitor's bar shows its own five. `hyprctl monitors` lists the
+-- names; swap the two if the numbers are on the wrong screen.
+local monitors = { "DP-2", "DP-3" }
+for i = 1, 10 do
+    hl.workspace_rule({
+        workspace  = tostring(i),
+        monitor    = monitors[i <= 5 and 1 or 2],
+        default    = i == 1 or i == 6, -- shown first on its monitor
+        persistent = true,
+    })
+end
+
 
 ------------------
 ---- PROGRAMS ----
