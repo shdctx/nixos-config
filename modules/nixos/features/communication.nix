@@ -1,5 +1,4 @@
 # Chat, voice and e-mail apps.
-# Find package and option names at https://search.nixos.org
 {
   config,
   lib,

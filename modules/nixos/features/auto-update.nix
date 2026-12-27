@@ -1,7 +1,7 @@
 # Keeps the PC up to date with this repository:
 #
 #   1. Two minutes after every boot, `nixos-config-pull` fast-forwards the local
-#      clone to the latest commit on GitHub (running git as the clone's owner).
+#      clone to the latest commit on GitHub (running git as mainUser).
 #   2. `nixos-config-update` then builds that commit with `nixos-rebuild boot`,
 #      so the new system is used from the next boot on.
 #
@@ -65,13 +65,6 @@ in
       description = "Local git clone of this repository.";
     };
 
-    user = lib.mkOption {
-      type = lib.types.str;
-      default = config.mainUser;
-      defaultText = lib.literalExpression "config.mainUser";
-      description = "Owner of the clone. git runs as this user.";
-    };
-
     branch = lib.mkOption {
       type = lib.types.str;
       default = "main";
@@ -82,10 +75,7 @@ in
   config = lib.mkIf cfg.enable {
     # The system is built by root from a clone owned by the user. Git and Nix
     # refuse to open another user's repository unless it's marked as safe.
-    programs.git = {
-      enable = true;
-      config.safe.directory = [ cfg.directory ];
-    };
+    programs.git.config.safe.directory = [ cfg.directory ];
 
     systemd.services.nixos-config-pull = {
       description = "Pull the latest nixos-config";
@@ -94,7 +84,7 @@ in
       unitConfig.ConditionPathExists = "${cfg.directory}/.git";
       serviceConfig = {
         Type = "oneshot";
-        User = cfg.user;
+        User = config.mainUser;
         ExecStart = lib.getExe pull;
       };
     };

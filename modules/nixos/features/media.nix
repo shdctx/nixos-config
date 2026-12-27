@@ -1,5 +1,4 @@
 # Players and editors for music, video and images.
-# Find package and option names at https://search.nixos.org
 {
   config,
   lib,
@@ -19,8 +18,5 @@
     programs.chromium.extensions = [
       "fphegifdehlodcepfkgofelcenelpedj" # 7TV Nightly
     ];
-
-    # Some apps are set up with an option instead of a package, e.g.:
-    # programs.obs-studio.enable = true;
   };
 }

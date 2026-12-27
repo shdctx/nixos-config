@@ -1,5 +1,4 @@
 # Web browsers.
-# Find package and option names at https://search.nixos.org
 {
   config,
   lib,

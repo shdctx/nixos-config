@@ -15,8 +15,5 @@
 
     # GPU firmware
     hardware.enableRedistributableFirmware = true;
-
-    # For fan curves, power limits and overclocking, try LACT:
-    # services.lact.enable = true;
   };
 }

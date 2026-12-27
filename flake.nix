@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for shdctx's desktop PC";
+  description = "NixOS configuration for shdctx's devices";
 
   inputs = {
     # Rolling release: the newest packages, kernels and drivers
