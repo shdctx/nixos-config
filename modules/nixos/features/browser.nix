@@ -11,7 +11,7 @@
 
   config = lib.mkIf config.my.browser.enable {
     environment.systemPackages = with pkgs; [
-      chromium
+      brave
     ];
 
     programs.chromium = {
