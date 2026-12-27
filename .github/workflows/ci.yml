@@ -18,6 +18,8 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+    outputs:
+      hosts: ${{ steps.hosts.outputs.hosts }}
     steps:
       - uses: actions/checkout@v7
 
@@ -28,6 +30,11 @@ jobs:
       - name: nix flake check
         run: nix flake check --no-update-lock-file --print-build-logs
 
+      # The build job below builds every device in hosts/
+      - name: List hosts
+        id: hosts
+        run: echo "hosts=$(nix eval --json --apply builtins.attrNames .#nixosConfigurations)" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.host }}
     needs: check
@@ -35,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [shdctx]
+        host: ${{ fromJSON(needs.check.outputs.hosts) }}
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v2

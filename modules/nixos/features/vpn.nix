@@ -1,5 +1,4 @@
 # VPNs and private networks.
-# Find package and option names at https://search.nixos.org
 {
   config,
   lib,
@@ -7,9 +6,9 @@
   ...
 }:
 {
-  options.my.vpn.enable = lib.mkEnableOption "VPN tools";
+  options.features.vpn.enable = lib.mkEnableOption "VPN tools";
 
-  config = lib.mkIf config.my.vpn.enable {
+  config = lib.mkIf config.features.vpn.enable {
     environment.systemPackages = with pkgs; [
       wireguard-tools # wg and wg-quick
     ];

@@ -5,15 +5,16 @@
 -- validates it with `Hyprland --verify-config`.
 
 local colors   = require("theme")    -- the colours from theme.nix
-local monitors = require("monitors") -- the monitor names from the host file
+local monitors = require("monitors") -- the monitors from the host file
+local keyboard = require("keyboard") -- the keyboard layout from locale.nix
 
 
 ------------------
 ---- MONITORS ----
 ------------------
 
--- Uses each monitor's preferred mode. To pin resolution and refresh rate:
--- hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
+-- Every monitor works by itself. To change one, set desktop.hyprland.monitors in
+-- the host file.
 hl.monitor({
     output   = "",
     mode     = "preferred",
@@ -21,15 +22,21 @@ hl.monitor({
     scale    = "auto",
 })
 
--- Gives each monitor listed in the host file (my.desktop.hyprland.monitors) its
--- own workspaces, for example 1-5 and 6-10 with two monitors. They always
--- exist, so each monitor's bar shows its own.
+-- Gives each monitor listed in the host file its own workspaces, for example 1-5
+-- and 6-10 with two monitors. They always exist, so each monitor's bar shows
+-- its own.
 local perMonitor = math.min(5, 10 // math.max(1, #monitors))
-for m, name in ipairs(monitors) do
+for m, monitor in ipairs(monitors) do
+    hl.monitor({
+        output   = monitor.name,
+        mode     = monitor.mode,
+        position = monitor.position,
+        scale    = monitor.scale,
+    })
     for i = 1, perMonitor do
         hl.workspace_rule({
             workspace  = tostring((m - 1) * perMonitor + i),
-            monitor    = name,
+            monitor    = monitor.name,
             default    = i == 1, -- shown first on its monitor
             persistent = true,
         })
@@ -110,7 +117,7 @@ hl.animation({ leaf = "layers",     enabled = true, speed = 4, bezier = "smooth"
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "smooth", style = "slide" })
 
 -- Blur what's behind the transparent bar, launcher and notifications.
--- kitty is transparent too; its opacity is set in hyprland.nix. Other apps,
+-- kitty is transparent too; its opacity is set in kitty.nix. Other apps,
 -- games and videos stay fully opaque.
 hl.layer_rule({
     name  = "glass",
@@ -126,7 +133,7 @@ hl.layer_rule({
 
 hl.config({
     input = {
-        kb_layout    = "de",
+        kb_layout    = keyboard,
         follow_mouse = 1,
         sensitivity  = 0, -- -1.0 to 1.0, 0 means no change
     },

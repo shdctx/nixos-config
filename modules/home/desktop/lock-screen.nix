@@ -1,5 +1,6 @@
-# The lock screen. SUPER + L locks by hand; with autoLogin the device also
-# starts locked (see modules/nixos/desktop/hyprland.nix).
+# The lock screen. SUPER + L locks by hand, and a device always locks before it
+# sleeps. With autoLogin it also starts locked (see
+# modules/nixos/desktop/hyprland.nix).
 {
   config,
   lib,
@@ -7,10 +8,17 @@
   ...
 }:
 let
-  inherit (config.my.theme) colors wallpaper;
+  inherit (config.theme) colors font wallpaper;
 in
 {
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
+    # Holds back sleep until the screen is locked. Not needed on devices that
+    # never sleep.
+    services.hypridle = {
+      enable = !osConfig.device.alwaysOn.enable;
+      settings.general.before_sleep_cmd = "pidof hyprlock || hyprlock";
+    };
+
     programs.hyprlock = {
       enable = true;
       # Installed by the NixOS module, together with the permission to check
@@ -38,7 +46,7 @@ in
             text = "$TIME";
             color = "rgb(${colors.text})";
             font_size = 110;
-            font_family = "JetBrainsMono Nerd Font";
+            font_family = font;
             position = "0, 180";
             halign = "center";
             valign = "center";
@@ -48,7 +56,7 @@ in
             text = ''cmd[update:60000] LC_TIME=C date +"%A, %-d %B"'';
             color = "rgb(${colors.accent2})";
             font_size = 22;
-            font_family = "JetBrainsMono Nerd Font";
+            font_family = font;
             position = "0, 80";
             halign = "center";
             valign = "center";

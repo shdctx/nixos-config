@@ -1,8 +1,8 @@
 { config, lib, ... }:
 {
-  options.my.hardware.bluetooth.enable = lib.mkEnableOption "Bluetooth";
+  options.device.bluetooth.enable = lib.mkEnableOption "Bluetooth";
 
-  config = lib.mkIf config.my.hardware.bluetooth.enable {
+  config = lib.mkIf config.device.bluetooth.enable {
     hardware.bluetooth = {
       enable = true;
       powerOnBoot = true;

@@ -3,7 +3,5 @@
 # `enable` option, which is switched on or off in hosts/<host>/default.nix.
 { lib, ... }:
 {
-  imports = lib.filter (path: lib.hasSuffix ".nix" (toString path) && path != ./default.nix) (
-    lib.filesystem.listFilesRecursive ./.
-  );
+  imports = import ../../lib/import-modules.nix { inherit lib; } ./.;
 }

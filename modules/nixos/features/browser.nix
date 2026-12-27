@@ -1,5 +1,4 @@
 # Web browsers.
-# Find package and option names at https://search.nixos.org
 {
   config,
   lib,
@@ -7,9 +6,9 @@
   ...
 }:
 {
-  options.my.browser.enable = lib.mkEnableOption "web browsers";
+  options.features.browser.enable = lib.mkEnableOption "web browsers";
 
-  config = lib.mkIf config.my.browser.enable {
+  config = lib.mkIf config.features.browser.enable {
     environment.systemPackages = with pkgs; [
       brave
     ];

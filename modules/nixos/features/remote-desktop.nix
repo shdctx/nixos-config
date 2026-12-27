@@ -1,5 +1,4 @@
 # Remote desktop.
-# Find package and option names at https://search.nixos.org
 {
   config,
   lib,
@@ -7,9 +6,9 @@
   ...
 }:
 {
-  options.my.remote-desktop.enable = lib.mkEnableOption "remote desktop tools";
+  options.features.remoteDesktop.enable = lib.mkEnableOption "remote desktop tools";
 
-  config = lib.mkIf config.my.remote-desktop.enable {
+  config = lib.mkIf config.features.remoteDesktop.enable {
     environment.systemPackages = with pkgs; [
       rustdesk
     ];

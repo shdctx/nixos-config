@@ -6,6 +6,10 @@
         "flakes"
       ];
       auto-optimise-store = true;
+
+      # Download what CI has already built instead of compiling it again
+      extra-substituters = [ "https://shdctx.cachix.org" ];
+      extra-trusted-public-keys = [ "shdctx.cachix.org-1:oqWi9CrRIr02yPsn95hFAYFExame6zOoSOGwHZM+LNQ=" ];
     };
 
     # Delete old generations regularly, because the auto-update creates a new

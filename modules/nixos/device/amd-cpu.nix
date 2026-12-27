@@ -1,8 +1,8 @@
 { config, lib, ... }:
 {
-  options.my.hardware.cpu.amd.enable = lib.mkEnableOption "AMD Ryzen CPU support";
+  options.device.cpu.amd.enable = lib.mkEnableOption "AMD Ryzen CPU support";
 
-  config = lib.mkIf config.my.hardware.cpu.amd.enable {
+  config = lib.mkIf config.device.cpu.amd.enable {
     hardware.cpu.amd.updateMicrocode = true;
 
     # Let the CPU manage its own clock speeds (best for Zen 2 and newer)

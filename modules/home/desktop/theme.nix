@@ -1,5 +1,5 @@
 # The look of the desktop: dark, blue accents, partly transparent.
-# Colours are defined once here and used by Hyprland, Waybar, kitty, fuzzel,
+# Colours and the font are defined once here and used by Hyprland, Waybar, kitty, fuzzel,
 # mako and the lock screen. Change them here to restyle everything.
 {
   config,
@@ -9,13 +9,18 @@
   ...
 }:
 let
-  inherit (config.my.theme) colors;
+  inherit (config.theme) colors;
 in
 {
-  options.my.theme = {
+  options.theme = {
     colors = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       description = "Colours as six hex digits, without the leading #.";
+    };
+
+    font = lib.mkOption {
+      type = lib.types.str;
+      description = "Font for the desktop. Its package is in modules/nixos/desktop/hyprland.nix.";
     };
 
     wallpaper = lib.mkOption {
@@ -24,8 +29,8 @@ in
     };
   };
 
-  config = lib.mkIf osConfig.my.desktop.hyprland.enable {
-    my.theme = {
+  config = lib.mkIf osConfig.desktop.hyprland.enable {
+    theme = {
       colors = {
         background = "0b0f17"; # windows, bar, menus
         surface = "161d2b"; # raised parts: buttons, selections
@@ -36,6 +41,8 @@ in
         warning = "f59e0b";
         critical = "ef4444";
       };
+
+      font = "JetBrainsMono Nerd Font";
 
       # A dark blue gradient, drawn while building. To use your own picture,
       # put it next to this file and write: wallpaper = ./my-picture.png;
@@ -58,7 +65,7 @@ in
         wallpaper = [
           {
             monitor = ""; # all monitors
-            path = "${config.my.theme.wallpaper}";
+            path = "${config.theme.wallpaper}";
           }
         ];
       };
