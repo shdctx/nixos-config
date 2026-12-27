@@ -41,8 +41,8 @@
     };
     users.users.${config.my.user.name}.extraGroups = [ "wireshark" ];
 
-    # OpenCL on the Radeon GPU (ROCm), so hashcat can use the GPU
-    hardware.amdgpu.opencl.enable = true;
+    # OpenCL on AMD graphics cards (ROCm), so hashcat can use the GPU
+    hardware.amdgpu.opencl.enable = config.my.hardware.gpu.amd.enable;
 
     # Browser extensions (installed in Brave, see browser.nix)
     programs.chromium.extensions = [

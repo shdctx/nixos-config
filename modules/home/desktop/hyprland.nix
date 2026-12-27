@@ -28,6 +28,11 @@ in
         autoLoad = false;
         content = "return ${lib.generators.toLua { } colors}";
       };
+      # The monitor names from the host file, for hyprland.lua
+      extraLuaFiles.monitors = {
+        autoLoad = false;
+        content = "return ${lib.generators.toLua { } osConfig.my.desktop.hyprland.monitors}";
+      };
 
       # Give services started with the session (Waybar, portals, ...) the full
       # session environment

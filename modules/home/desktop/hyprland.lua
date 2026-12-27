@@ -4,7 +4,8 @@
 -- from the generated ~/.config/hypr/hyprland.lua. `nix flake check` (and CI)
 -- validates it with `Hyprland --verify-config`.
 
-local colors = require("theme") -- the colours from theme.nix
+local colors   = require("theme")    -- the colours from theme.nix
+local monitors = require("monitors") -- the monitor names from the host file
 
 
 ------------------
@@ -20,17 +21,19 @@ hl.monitor({
     scale    = "auto",
 })
 
--- Workspaces 1-5 belong to the first monitor, 6-10 to the second. They always
--- exist, so each monitor's bar shows its own five. `hyprctl monitors` lists the
--- names; swap the two if the numbers are on the wrong screen.
-local monitors = { "DP-2", "DP-3" }
-for i = 1, 10 do
-    hl.workspace_rule({
-        workspace  = tostring(i),
-        monitor    = monitors[i <= 5 and 1 or 2],
-        default    = i == 1 or i == 6, -- shown first on its monitor
-        persistent = true,
-    })
+-- Gives each monitor listed in the host file (my.desktop.hyprland.monitors) its
+-- own workspaces, for example 1-5 and 6-10 with two monitors. They always
+-- exist, so each monitor's bar shows its own.
+local perMonitor = math.min(5, 10 // math.max(1, #monitors))
+for m, name in ipairs(monitors) do
+    for i = 1, perMonitor do
+        hl.workspace_rule({
+            workspace  = tostring((m - 1) * perMonitor + i),
+            monitor    = name,
+            default    = i == 1, -- shown first on its monitor
+            persistent = true,
+        })
+    end
 end
 
 

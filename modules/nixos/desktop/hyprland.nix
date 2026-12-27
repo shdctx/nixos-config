@@ -7,22 +7,43 @@
   ...
 }:
 let
+  cfg = config.my.desktop.hyprland;
   startHyprland = lib.getExe' config.programs.hyprland.package "start-hyprland";
 in
 {
-  options.my.desktop.hyprland.enable = lib.mkEnableOption "the Hyprland desktop";
+  options.my.desktop.hyprland = {
+    enable = lib.mkEnableOption "the Hyprland desktop";
 
-  config = lib.mkIf config.my.desktop.hyprland.enable {
+    autoLogin = lib.mkEnableOption "" // {
+      description = "Whether to log in by itself after booting and start locked.";
+    };
+
+    monitors = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "DP-1"
+        "HDMI-A-1"
+      ];
+      description = ''
+        Monitor names (see `hyprctl monitors`), main one first. Each gets its
+        own workspaces: up to five, or fewer with three or more monitors. If
+        empty, workspaces open on whichever monitor is in use.
+      '';
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
     programs.hyprland.enable = true;
 
-    # After booting, the PC logs in by itself and goes straight to the desktop,
+    # With autoLogin, the device goes straight to the desktop after booting,
     # which starts locked: background services such as Sunshine already run
     # behind the lock screen. If the lock screen crashes, the desktop stays
-    # locked. Logging out leads to a normal text login.
+    # locked. Without it, or after logging out, there's a normal text login.
     services.greetd = {
       enable = true;
       useTextGreeter = true;
-      settings.initial_session = {
+      settings.initial_session = lib.mkIf cfg.autoLogin {
         user = config.my.user.name;
         command = "${startHyprland} -- --locked-cmd ${lib.getExe pkgs.hyprlock}";
       };

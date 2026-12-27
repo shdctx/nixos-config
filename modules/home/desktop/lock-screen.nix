@@ -1,5 +1,5 @@
-# The lock screen. The PC logs in by itself and starts locked (see
-# modules/nixos/desktop/hyprland.nix); SUPER + L locks it by hand.
+# The lock screen. SUPER + L locks by hand; with autoLogin the device also
+# starts locked (see modules/nixos/desktop/hyprland.nix).
 {
   config,
   lib,
