@@ -80,6 +80,9 @@ hl.config({
         disable_splash_rendering = true,
         background_color         = "rgb(" .. colors.background .. ")",
     },
+    ecosystem = {
+        no_update_news = true, -- no "Hyprland updated" window after updates
+    },
 })
 
 -- Short, smooth animations
